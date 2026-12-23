@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turno de Elfo</title>
+<meta name="description" content="Trabaja como elfo en el taller de Papá Noel. Juego de Navidad en realidad virtual para Meta Quest.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='34' width='76' height='56' rx='8' fill='%23c8202c'/><path d='M43 34h14v56H43zM12 34h76v16H12z' fill='%23ffd34d'/><path d='M50 34C20 30 24 4 50 32 76 4 80 30 50 34' fill='%23ffd34d'/></svg>">
+<style>
+@font-face{font-family:Navidad;src:url(fuentes/mountains-of-christmas-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Mano;src:url(fuentes/patrick-hand-latin-400-normal.woff2)}
+:root{--rojo:#c8202c;--vino:#7a1620;--verde:#1f7a40;--oro:#ffd34d;--papel:#fdf4dd;--tinta:#3a1c14}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1024;color:#fff8ea;font:18px/1.35 Mano,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#carga{position:fixed;inset:0;display:grid;place-items:center;font-size:26px;background:#0a1024;z-index:5}
+#menu{position:fixed;inset:0;z-index:2;display:none;padding:clamp(12px,2.4vh,28px) clamp(12px,4vw,64px);overflow:auto;background:linear-gradient(90deg,#12060ce0,#12060c70 45%,transparent 68%)}
+.listo:not(.jugando) #menu{display:flex}
+#menu>div{width:min(600px,100%);margin:auto 0}
+h1{font:700 clamp(50px,9.5vh,96px)/.9 Navidad,serif;margin:0 0 14px;color:#fff;text-shadow:0 3px 0 #b81a26,0 6px 18px #000a}
+/* tarjeta: papel de carta con borde de bastón de caramelo */
+#tarjeta{position:relative;border-radius:22px;padding:12px;background:repeating-linear-gradient(-45deg,var(--rojo) 0 18px,#fff8ea 18px 36px);box-shadow:0 14px 40px #0009}
+#tarjeta>div{border-radius:13px;background:var(--papel);color:var(--tinta);padding:16px 20px 18px}
+#luces{position:absolute;left:14px;right:14px;top:-7px;display:flex;justify-content:space-between;pointer-events:none}
+#luces i{width:13px;height:18px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:luz 2.4s infinite}
+#luces i:nth-child(4n+1){--c:#ffd34d}#luces i:nth-child(4n+2){--c:#4be07e;animation-delay:.6s}#luces i:nth-child(4n+3){--c:#ff5a5a;animation-delay:1.2s}#luces i:nth-child(4n){--c:#6cc3ff;animation-delay:1.8s}
+@keyframes luz{50%{opacity:.35}}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+[role=tab]{flex:1 1 auto;font:21px Mano,sans-serif;color:#fff8ea;background:var(--vino);border:0;border-radius:12px;padding:9px 14px;cursor:pointer}
+[role=tab]:hover{background:#96202c}[role=tab][aria-selected=true]{background:var(--oro);color:#5c1119}
+p{margin:0 0 12px;font-size:20px}h2{font:700 28px/1.1 Navidad,serif;color:var(--rojo);margin:0 0 8px}
+.b{font:23px Mano,sans-serif;padding:12px 24px;border-radius:14px;border:0;cursor:pointer;color:#fff;background:var(--rojo);box-shadow:0 4px 0 #0003}
+.b:hover:not(:disabled){filter:brightness(1.13)}.b:active:not(:disabled){transform:translateY(2px);box-shadow:none}.b.s{background:var(--verde)}.b.o{background:#8a5a14}
+.b:disabled{background:#8d7f78;color:#fff;cursor:not-allowed;box-shadow:none}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+:focus-visible{outline:3px solid #2559c9;outline-offset:3px}[role=tab]:focus-visible{outline-color:#fff}
+#turnos{margin:0!important}#turnos,.trajes{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:7px;margin:0 0 14px}
+#turnos button,.trajes button{font:19px/1.15 Mano,sans-serif;text-align:left;color:var(--tinta);background:#fff;border:2px solid #e6d3ac;border-radius:12px;padding:7px 12px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;column-gap:11px;align-items:center}
+#turnos button:hover:not(:disabled),.trajes button:hover{border-color:var(--oro)}
+#turnos button[aria-pressed=true],.trajes button[aria-pressed=true]{border-color:var(--rojo);box-shadow:inset 0 0 0 1px var(--rojo)}#turnos button:disabled{background:#f0e4cb;color:#7a6a5c;cursor:not-allowed}
+#turnos b{font:700 32px Navidad,serif;grid-row:span 2;color:var(--rojo);min-width:20px}#turnos button:disabled b{color:#8a7768}#turnos i{font-style:normal;color:#b87a00;font-size:15px}#turnos small,.trajes small{grid-column:2/-1;font-size:16px;color:#705846}
+.trajes{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));margin-bottom:10px}.trajes button{grid-template-columns:auto 1fr;padding:5px 10px;font-size:18px}.trajes small{grid-column:2}
+.m{grid-row:span 2;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9b48a;background:var(--m)}
+.m-verde{--m:#1f8a45}.m-rojo{--m:#c8202c}.m-azul{--m:#2559c9}.m-jengibre{--m:#b5713a}.m-hielo{--m:#7cc6f2}.m-renito{--m:#6f452a}.m-dorado{--m:#f0b83a}.m-playa{--m:#12a59c}
+#aviso-traje{min-height:27px;margin:0;color:var(--verde)}
+ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:7px;counter-reset:n}ol li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;font-size:20px}ol li::before{content:counter(n);font:700 28px/1 Navidad,serif;color:var(--rojo)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font-size:18px}dt{color:var(--verde)}dd{margin:0}
+.aj{display:grid;grid-template-columns:190px 1fr 58px;align-items:center;gap:12px;font-size:19px;line-height:1.15;margin:0 0 6px}.aj:has([type=checkbox]){grid-template-columns:1fr auto}.aj output{text-align:right;color:#705846}.aj select{font:19px Mano,sans-serif;padding:5px 10px;border:2px solid #c9b48a;border-radius:10px;background:#fff;color:var(--tinta);grid-column:2/-1}input[type=range]{accent-color:var(--rojo);width:100%}input[type=checkbox]{accent-color:var(--rojo);width:24px;height:24px;justify-self:start}
+#p-ajustes h2{font-size:25px;margin:0 0 4px}#p-ajustes .b{font-size:19px;padding:7px 18px}.par{display:grid;grid-template-columns:3fr 2fr;column-gap:28px}#nota{font-size:17px;color:#705846;margin:12px 0 0}
+.listo.paseando #menu{display:none}#salir{display:none;position:fixed;z-index:2;bottom:18px;left:0;right:0;margin:0;max-width:none;text-align:center;font-size:18px;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}.paseando #salir{display:block}
+#hud{position:fixed;inset:0;z-index:1;pointer-events:none;display:none}.jugando #hud{display:block}
+#tar{position:absolute;left:18px;top:18px;max-width:min(400px,80vw);background:#fff6df;color:#2c3560;border:4px solid #1f7a40;border-radius:14px;padding:10px 16px}
+#obj{font-size:25px;line-height:1.15;color:#b81a26}#pro{font-size:16px;color:#1f6a3a;margin-top:4px}
+#mira{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008}
+#sub{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#1a0a10d9;padding:10px 20px;border-radius:12px;font-size:23px;max-width:80vw;text-align:center}
+#tec{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:16px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+#sta{position:absolute;right:12px;top:12px;font:14px monospace;text-shadow:0 1px 2px #000}
+@media(max-width:600px){.par{grid-template-columns:1fr}.aj{grid-template-columns:120px 1fr 52px}#menu{background:#12060c80}#tec{white-space:normal;width:90vw;text-align:center}#tarjeta>div{padding:12px}.b{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){#luces i{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="carga">Encendiendo las luces del taller…</div>
+<main id="menu"><div>
+<h1>Turno de Elfo</h1>
+<div role="tablist" aria-label="Menú"><button role="tab" type="button" id="b-jugar" data-p="jugar" aria-controls="p-jugar" aria-selected="true">Jugar</button><button role="tab" type="button" id="b-trajes" data-p="trajes" aria-controls="p-trajes" aria-selected="false" tabindex="-1">Personajes</button><button role="tab" type="button" id="b-como" data-p="como" aria-controls="p-como" aria-selected="false" tabindex="-1">Cómo se juega</button><button role="tab" type="button" id="b-ajustes" data-p="ajustes" aria-controls="p-ajustes" aria-selected="false" tabindex="-1">Ajustes</button></div>
+<div id="tarjeta"><div id="luces" aria-hidden="true" style="background:none;padding:0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>
+<section id="p-jugar" role="tabpanel" aria-labelledby="b-jugar">
+<p>Santa necesita ayuda. Lee las cartas, encuentra cada juguete, envuélvelo y súbelo al trineo.</p>
+<div class="fila"><button class="b" id="vr" type="button" disabled>Entrar en VR</button><button class="b s" id="pc" type="button">Jugar en la PC</button><button class="b o" id="ver" type="button">Ver el taller</button></div>
+<div id="turnos" role="group" aria-label="Elige un turno"></div>
+<p id="nota"></p></section>
+<section id="p-trajes" role="tabpanel" aria-labelledby="b-trajes" hidden>
+<h2>Tu elfo</h2><div class="trajes" id="t-elfo" role="group" aria-label="Traje de tu elfo"></div>
+<h2>Papá Noel</h2><div class="trajes" id="t-santa" role="group" aria-label="Traje de Santa"></div>
+<p id="aviso-traje" role="status">Toca un traje para probártelo.</p></section>
+<section id="p-como" role="tabpanel" aria-labelledby="b-como" hidden>
+<ol><li>Toma la carta en el correo y léela.</li><li>Busca el juguete por el color de su ala.</li><li>Ponlo en la caja, elige papel, baja la palanca y pega la etiqueta.</li><li>Llévalo al saco del trineo.</li><li>Ayuda a Santa con su recado y toca la campana.</li></ol>
+<dl><dt>Visor</dt><dd>Gatillo: tomar y soltar. Palanca izquierda: caminar. Palanca derecha: girar y saltar. X: menú. Y: más alto.</dd><dt>PC</dt><dd>WASD: caminar. Mouse: mirar. Clic: tomar y soltar. E: comer. M: menú.</dd></dl>
+<button class="b s" id="repasar" type="button">Hacer el tutorial</button></section>
+<section id="p-ajustes" role="tabpanel" aria-labelledby="b-ajustes" hidden>
+<h2>Sonido</h2>
+<div class="aj"><label for="a-musica">Música</label><input id="a-musica" data-a="musica" type="range" min="0" max="100" step="5"><output for="a-musica"></output></div>
+<div class="aj"><label for="a-efectos">Efectos</label><input id="a-efectos" data-a="efectos" type="range" min="0" max="100" step="5"><output for="a-efectos"></output></div>
+<div class="aj"><label for="a-voz">Voz de Santa</label><input id="a-voz" data-a="voz" type="checkbox"></div>
+<h2>Movimiento</h2>
+<div class="aj"><label for="a-sens">Sensibilidad</label><input id="a-sens" data-a="sens" type="range" min="30" max="250" step="5"><output for="a-sens"></output></div>
+<div class="aj"><label for="a-vel">Velocidad al caminar</label><input id="a-vel" data-a="vel" type="range" min="50" max="150" step="5"><output for="a-vel"></output></div>
+<h2>Solo en el visor</h2>
+<div class="aj"><label for="a-giro">Giro</label><select id="a-giro" data-a="giro"><option value="30">De a 30°</option><option value="45">De a 45°</option><option value="0">Suave y continuo</option></select></div>
+<div class="par"><div class="aj"><label for="a-borde">Bordes oscuros (menos mareo)</label><input id="a-borde" data-a="borde" type="checkbox"></div><div class="aj"><label for="a-vibra">Vibración</label><input id="a-vibra" data-a="vibra" type="checkbox"></div></div>
+<button class="b o" id="a-fabrica" type="button">Restablecer</button></section>
+</div></div>
+</div></main>
+<p id="salir">Haz clic o pulsa una tecla para volver al menú</p>
+<div id="hud"><div id="tar"><div id="obj"></div><div id="det"></div><div id="pro"></div></div><div id="mira"></div><div id="sub" hidden></div>
+<div id="tec">WASD: caminar · Shift: correr · Mouse: mirar · Clic: tomar y soltar · E: comer · Esc: menú</div><div id="sta"></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
