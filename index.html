@@ -41,7 +41,7 @@ p{margin:0 0 12px;font-size:20px}h2{font:700 28px/1.1 Navidad,serif;color:var(--
 #turnos b{font:700 32px Navidad,serif;grid-row:span 2;color:var(--rojo);min-width:20px}#turnos button:disabled b{color:#8a7768}#turnos i{font-style:normal;color:#b87a00;font-size:15px}#turnos small,.trajes small{grid-column:2/-1;font-size:16px;color:#705846}
 .trajes{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));margin-bottom:10px}.trajes button{grid-template-columns:auto 1fr;padding:5px 10px;font-size:18px}.trajes small{grid-column:2}
 .m{grid-row:span 2;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9b48a;background:var(--m)}
-.m-verde{--m:#1f8a45}.m-rojo{--m:#c8202c}.m-azul{--m:#2559c9}.m-jengibre{--m:#b5713a}.m-hielo{--m:#7cc6f2}.m-renito{--m:#6f452a}.m-dorado{--m:#f0b83a}.m-playa{--m:#12a59c}
+.m-verde{--m:#1f8a45}.m-rojo{--m:#c8202c}.m-azul{--m:#2559c9}.m-jengibre{--m:#b5713a}.m-hielo{--m:#7cc6f2}.m-renito{--m:#6f452a}.m-dorado{--m:#f0b83a}.m-playa{--m:#12a59c}.m-nieve{--m:#eef6ff}
 #aviso-traje{min-height:27px;margin:0;color:var(--verde)}
 ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:7px;counter-reset:n}ol li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;font-size:20px}ol li::before{content:counter(n);font:700 28px/1 Navidad,serif;color:var(--rojo)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font-size:18px}dt{color:var(--verde)}dd{margin:0}
@@ -53,6 +53,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 #obj{font-size:25px;line-height:1.15;color:#b81a26}#pro{font-size:16px;color:#1f6a3a;margin-top:4px}
 #mira{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008}
 #sub{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#1a0a10d9;padding:10px 20px;border-radius:12px;font-size:23px;max-width:80vw;text-align:center}
+#gui{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#7a1620e6;border:3px solid #ffd34d;border-radius:30px;padding:5px 18px 5px 12px;font-size:22px}#gui svg{width:34px;height:34px;animation:late 1s infinite}@keyframes late{50%{opacity:.45}}
 #tec{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:16px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
 #sta{position:absolute;right:12px;top:12px;font:14px monospace;text-shadow:0 1px 2px #000}
 @media(max-width:600px){.par{grid-template-columns:1fr}.aj{grid-template-columns:120px 1fr 52px}#menu{background:#12060c80}#tec{white-space:normal;width:90vw;text-align:center}#tarjeta>div{padding:12px}.b{flex:1 1 100%}}
@@ -78,13 +79,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 <p id="aviso-traje" role="status">Toca un traje para probártelo.</p></section>
 <section id="p-como" role="tabpanel" aria-labelledby="b-como" hidden>
 <ol><li>Toma la carta en el correo y léela.</li><li>Busca el juguete por el color de su ala.</li><li>Ponlo en la caja, elige papel, baja la palanca y pega la etiqueta.</li><li>Llévalo al saco del trineo.</li><li>Ayuda a Santa con su recado y toca la campana.</li></ol>
+<p>Sigue las flechas doradas del piso: donde la luz parpadea, es ahí. Sin errores ganas 3 estrellas.</p>
 <dl><dt>Visor</dt><dd>Gatillo: tomar y soltar. Palanca izquierda: caminar. Palanca derecha: girar y saltar. X: menú. Y: más alto.</dd><dt>PC</dt><dd>WASD: caminar. Mouse: mirar. Clic: tomar y soltar. E: comer. M: menú.</dd></dl>
 <button class="b s" id="repasar" type="button">Hacer el tutorial</button></section>
 <section id="p-ajustes" role="tabpanel" aria-labelledby="b-ajustes" hidden>
 <h2>Sonido</h2>
 <div class="aj"><label for="a-musica">Música</label><input id="a-musica" data-a="musica" type="range" min="0" max="100" step="5"><output for="a-musica"></output></div>
 <div class="aj"><label for="a-efectos">Efectos</label><input id="a-efectos" data-a="efectos" type="range" min="0" max="100" step="5"><output for="a-efectos"></output></div>
-<div class="aj"><label for="a-voz">Voz de Santa</label><input id="a-voz" data-a="voz" type="checkbox"></div>
+<div class="aj"><label for="a-voz">Voces en español</label><input id="a-voz" data-a="voz" type="checkbox"></div>
 <h2>Movimiento</h2>
 <div class="aj"><label for="a-sens">Sensibilidad</label><input id="a-sens" data-a="sens" type="range" min="30" max="250" step="5"><output for="a-sens"></output></div>
 <div class="aj"><label for="a-vel">Velocidad al caminar</label><input id="a-vel" data-a="vel" type="range" min="50" max="150" step="5"><output for="a-vel"></output></div>
@@ -95,7 +97,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 </div></div>
 </div></main>
 <p id="salir">Haz clic o pulsa una tecla para volver al menú</p>
-<div id="hud"><div id="tar"><div id="obj"></div><div id="det"></div><div id="pro"></div></div><div id="mira"></div><div id="sub" hidden></div>
+<div id="hud"><div id="tar"><div id="obj"></div><div id="det"></div><div id="pro"></div></div><div id="gui" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 34 20 26 5 34Z" fill="#ffd34d" stroke="#7a1620" stroke-width="3" stroke-linejoin="round"/></svg><span></span></div><div id="mira"></div><div id="sub" hidden></div>
 <div id="tec">WASD: caminar · Shift: correr · Mouse: mirar · Clic: tomar y soltar · E: comer · Esc: menú</div><div id="sta"></div></div>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -1,5 +1,14 @@
-// Sonido 100 % generado en el momento. Las melodías son villancicos tradicionales de dominio público.
-let ctx, maestro, musica, efectos, ruido, sig = 0, cola = [], tema = 0;
+// Sonido. La música se toca en el momento (villancicos de dominio público); los efectos y las voces son archivos propios (programa/sonidos.py y programa/voces.mjs).
+import { DUR } from './voces.js';
+import { clave } from './frases.js';
+let ctx, maestro, musica, efectos, voces, ruido, sig = 0, tema = 0, bus = null;
+// ---- archivos ----
+const buf = {}, pide = {}, raiz = new URL('..', import.meta.url);
+const carga = ruta => pide[ruta] ??= fetch(new URL(ruta, raiz)).then(r => { if (!r.ok) throw new Error(ruta); return r.arrayBuffer(); }).then(a => ctx.decodeAudioData(a)).then(b => buf[ruta] = b).catch(() => { delete pide[ruta]; });
+const SONIDOS = 'campana campanita cascabel cascabel2 cascabel3 agarrar soltar golpe golpe-suave golpe-metal golpe-caja papel carta etiqueta morder beber leche lena bola gorro martillo-coge zanahoria galleta-coge regalo fuego palanca bien mal magia triunfo nieve diana golpeM prensa vapor crema apaga enciende viento martillo toque trueno rueda silbato inflar encoge crece domino cuerda chillido cohetes resorte caballo globo'.split(' ');
+const JUG = 'camion carro tren avion cohete helicoptero osito conejo pinguino muneca castillo unicornio tambor guitarra trompeta robot rompecabezas patineta'.split(' ');
+const NIVEL = { campana: 1.1, toque: 0.35, martillo: 0.45, cascabel: 0.4, cascabel2: 0.4, cascabel3: 0.4, agarrar: 0.5, soltar: 0.5, viento: 0.7, trueno: 1.5, rueda: 0.7, silbato: 0.6, chillido: 0.6 };
+function toca(b, dest, v = 1, tono = 1) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = tono; g.gain.value = v; s.connect(g).connect(dest); s.start(); return { s, g }; }
 const f = n => 440 * 2 ** ((n - 69) / 12);
 // [nota MIDI, tiempos]; 0 = silencio
 const TEMAS = [
@@ -12,9 +21,9 @@ export function iniciar() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   maestro = ctx.createDynamicsCompressor(); maestro.connect(ctx.destination);
   musica = ctx.createGain(); musica.gain.value = 0.17; musica.connect(maestro);
-  efectos = ctx.createGain(); efectos.gain.value = 0.6; efectos.connect(maestro);
+  efectos = ctx.createGain(); efectos.gain.value = 0.6; efectos.connect(maestro); voces = ctx.createGain(); voces.connect(maestro);
   ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  sig = ctx.currentTime + 0.3; setInterval(programar, 200); volumen(ajustes.musica, ajustes.efectos); ctx.resume();
+  sig = ctx.currentTime + 0.3; setInterval(programar, 200); volumen(ajustes.musica, ajustes.efectos); ctx.resume(); for (const n of SONIDOS) carga(`sonidos/${n}.ogg`); for (const n of JUG) carga(`sonidos/j-${n}.ogg`); for (let i = 0; i < 8; i++) carga(`sonidos/nota${i}.ogg`);
 }
 export function pausar(si) { if (ctx) si ? ctx.suspend() : ctx.resume(); }
 function campana(n, t, dur, v, dest = musica) {
@@ -26,11 +35,13 @@ function campana(n, t, dur, v, dest = musica) {
 function programar() {
   if (ctx.state !== 'running') return; if (sig < ctx.currentTime) sig = ctx.currentTime + .1;
   if (sig > ctx.currentTime + 1.5) return;
-  const T = TEMAS[tema++ % TEMAS.length], q = 60 / T.bpm, C = T.c || 4; let t = sig;
-  for (const [n, d] of T.n) { if (n) campana(n, t, d * q + .5, .5); t += d * q; }
-  T.b.forEach((b, i) => { const tt = sig + i * C * q; for (const [dn, dt] of [[0, 0], [7, 1], [12, 2], [7, 3]]) if (dt < C) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f(b + dn); g.gain.setValueAtTime(.28, tt + dt * q); g.gain.exponentialRampToValueAtTime(.001, tt + dt * q + q * .95); o.connect(g).connect(musica); o.start(tt + dt * q); o.stop(tt + dt * q + q); } });
+  const T = TEMAS[tema++ % TEMAS.length], q = 60 / T.bpm, C = T.c || 4; bus = ctx.createGain(); bus.connect(musica); let t = sig;
+  for (const [n, d] of T.n) { if (n) campana(n, t, d * q + .5, .5, bus); t += d * q; }
+  T.b.forEach((b, i) => { const tt = sig + i * C * q; for (const [dn, dt] of [[0, 0], [7, 1], [12, 2], [7, 3]]) if (dt < C) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f(b + dn); g.gain.setValueAtTime(.28, tt + dt * q); g.gain.exponentialRampToValueAtTime(.001, tt + dt * q + q * .95); o.connect(g).connect(bus); o.start(tt + dt * q); o.stop(tt + dt * q + q); } });
   sig = t + q * 2;
 }
+// Cambia de canción ya mismo (el gramófono).
+export function otraCancion() { if (!ctx || !bus) return; bus.gain.setTargetAtTime(0, ctx.currentTime, 0.08); sig = ctx.currentTime + 0.5; programar(); }
 function soplo(t, dur, frec, v, tipo = 'bandpass', Q = 1) {
   const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; s.loop = true; b.type = tipo; b.frequency.value = frec; b.Q.value = Q;
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b).connect(g).connect(efectos); s.start(t, Math.random() * .5); s.stop(t + dur);
@@ -42,7 +53,6 @@ function vocal(t, hz, dur, v, F1, F2) {
   for (const [fr, a] of [[F1, 1], [F2, .5]]) { const b = ctx.createBiquadFilter(), k = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = 6; k.gain.value = a * 3; o.connect(b).connect(k).connect(g); }
   g.connect(efectos); o.start(t); o.stop(t + dur + .02);
 }
-const VOC = [[700, 1200], [450, 1900], [320, 2200], [480, 850], [340, 750]];
 export const son = {
   agarrar: t => tono(t, 320, 620, .09, .3), soltar: t => tono(t, 260, 150, .1, .25), golpe: t => soplo(t, .12, 240, .5),
   bien: t => [72, 76, 79, 84].forEach((n, i) => campana(n, t + i * .07, .5, .28, efectos)),
@@ -56,20 +66,24 @@ export const son = {
   cascabel: t => soplo(t, .09, 7500, .25, 'bandpass', 8), viento: t => soplo(t, 2.2, 500, .3, 'lowpass'), martillo: (t, v) => tono(t, 1300, 900, .05, .16 * v, 'triangle'),
   toque: t => tono(t, 700, 900, .04, .1),
 };
-export function sonar(n, v = 1) { if (ctx && ctx.state === 'running') son[n](ctx.currentTime + .01, v); }
-export function hablar(txt, hz = 105) { if (!ctx || ctx.state !== 'running') return; const n = Math.min(14, Math.ceil(txt.length / 6)); let t = ctx.currentTime + .05; for (let i = 0; i < n; i++) { const [a, b] = VOC[Math.random() * 5 | 0], d = .08 + Math.random() * .08; vocal(t, hz * (.9 + Math.random() * .25), d, .35, a, b); t += d + .025 + (Math.random() < .15 ? .12 : 0); } }
-export function volumen(m, e) { if (ctx) { musica.gain.value = m * .17; efectos.gain.value = e * .6; } }
+const VAR = { cascabel: ['cascabel', 'cascabel2', 'cascabel3'] };
+export function sonar(n, v = 1, tono = 1) { if (!ctx || ctx.state !== 'running') return; const q = VAR[n] ? VAR[n][Math.random() * VAR[n].length | 0] : n, b = buf[`sonidos/${q}.ogg`]; if (b) toca(b, efectos, v * (NIVEL[q] ?? 0.9), tono * (0.97 + Math.random() * 0.06)); else son[n]?.(ctx.currentTime + .01, v); }
+export function volumen(m, e) { if (ctx) { musica.gain.value = m * .17; efectos.gain.value = e * .6; voces.gain.value = Math.min(1, e) * 1.05; } }
 
-// Voz de Santa: usa una voz en español del aparato si la hay; si no, habla en «idioma de duende».
 // sens: mouse y giro suave · vel: caminar · giro: grados por toque (0 = suave) · borde: oscurecer al moverse
 export const FABRICA = { musica: 1, efectos: 1, voz: true, sens: 1, vel: 1, giro: 30, borde: true, vibra: true };
 export const ajustes = { ...FABRICA };
-let voces = []; const S = globalThis.speechSynthesis; if (S) { const f = () => { voces = S.getVoices().filter(v => /^es/i.test(v.lang)); }; f(); S.addEventListener?.('voiceschanged', f); }
-export function voz(txt) {
-  if (!ajustes.voz) return; const v = voces.find(v => v.localService && /pablo|ra[uú]l|jorge|diego|carlos|juan|enrique/i.test(v.name)) || voces.find(v => v.localService) || voces[0]; if (!v || !ctx || ctx.state !== 'running') { hablar(txt); return; }
-  S.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g, '')); u.voice = v; u.lang = v.lang; u.pitch = 0.45; u.rate = 0.96; u.volume = Math.min(1, ajustes.efectos); u.onstart = () => musica.gain.setTargetAtTime(0.05 * ajustes.musica, ctx.currentTime, 0.15); u.onend = u.onerror = () => musica.gain.setTargetAtTime(0.17 * ajustes.musica, ctx.currentTime, 0.5); S.speak(u);
+// ---- voces ---- Cada frase es una grabación en español. Devuelve cuántos segundos hay que mostrar el subtítulo.
+let habla = null, turnoV = 0;
+export const hablando = () => !!habla;
+export function voz(txt, quien = 'santa', v = 1) {
+  const k = clave(quien, txt), d = DUR[k], leer = Math.max(2.5, txt.length * 0.065 + 1.2); callar(); if (!d) { if (globalThis.__faltan) globalThis.__faltan.push([quien, txt]); return leer; } if (!ajustes.voz || !ctx || ctx.state !== 'running') return leer;
+  const yo = ++turnoV, ruta = `voces/${k}.ogg`; carga(ruta).then(b => { if (!b || yo !== turnoV) return; const q = habla = toca(b, voces, v); musica.gain.setTargetAtTime(0.045 * ajustes.musica, ctx.currentTime, 0.12); q.s.onended = () => { delete buf[ruta]; delete pide[ruta]; if (habla !== q) return; habla = null; musica.gain.setTargetAtTime(0.17 * ajustes.musica, ctx.currentTime, 0.5); }; });
+  return d + 0.9;
 }
-export function callar() { S?.cancel(); }
+export function callar() { turnoV++; if (!habla) return; const q = habla; habla = null; q.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); q.s.stop(ctx.currentTime + 0.15); musica.gain.setTargetAtTime(0.17 * ajustes.musica, ctx.currentTime, 0.4); }
+// Trae antes de tiempo lo que se va a oír pronto, para que no haya espera.
+export function prepara(L) { if (ctx && ajustes.voz) for (const [q, t] of L) { const k = clave(q, t); if (DUR[k]) fetch(new URL(`voces/${k}.ogg`, raiz)).catch(() => { }); } }
 export function ajustar(o) { for (const k in FABRICA) if (typeof o?.[k] === typeof FABRICA[k] && !Number.isNaN(o[k])) ajustes[k] = o[k]; volumen(ajustes.musica, ajustes.efectos); if (!ajustes.voz) callar(); }
 Object.assign(son, {
   risa: t => { for (let i = 0; i < 4; i++) vocal(t + i * .13, 430 + (i % 2) * 90, .1, .4, 500, 2300); }, apaga: t => tono(t, 420, 45, .9, .4, 'sawtooth'), enciende: t => { tono(t, 60, 520, .6, .3, 'sawtooth'); [72, 79, 84].forEach((n, i) => campana(n, t + .5 + i * .08, .6, .3, efectos)); },

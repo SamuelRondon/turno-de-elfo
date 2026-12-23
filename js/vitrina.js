@@ -15,7 +15,7 @@ export class Vitrina {
   cerrar() { if (!this.on) return; this.on = false; const s = this.juego.santa, a = this.antes; s.g.position.copy(a.sp); s.meta = a.m; s.ruta = a.r; s.g.visible = a.v; this.rig.position.copy(a.rig); this.rig.rotation.y = a.ry; this.cam.position.copy(a.cp); this.cam.rotation.copy(a.cr); this.g.visible = false; }
   act(t) { this.pon(); this.rig.position.set(0, 0, 0); this.rig.rotation.y = 0; const est = this.cam.aspect < 1; this.cam.position.set(est ? -2.6 : 0.2 + Math.sin(t * 0.3) * 0.25, 2.3, est ? -20 : -17.6); this.cam.lookAt(est ? -2.6 : 0.55, est ? 0.6 : 1.95, -12); this.elfo.rotation.y = Math.sin(t * 0.6) * 0.7 - 0.1; }
 }
-const COLORES_ = { verde: '#1f8a45', rojo: '#c8202c', azul: '#2559c9', dorado: '#e0a024', jengibre: '#b5713a', hielo: '#8fd0f5', renito: '#8f5a33' };
+const COLORES_ = { verde: '#1f8a45', rojo: '#c8202c', azul: '#2559c9', dorado: '#e0a024', jengibre: '#b5713a', hielo: '#8fd0f5', renito: '#8f5a33', nieve: '#eef6ff' };
 // Un dibujo por juguete pedido, con trazos de crayón encima.
 export function dibujos(renderer) {
   const e = new T.Scene(), c = new T.PerspectiveCamera(30, 1, 0.1, 10), out = {}; e.background = new T.Color('#fffdf6'); e.add(new T.HemisphereLight('#ffffff', '#c9b8a8', 3)); const l = new T.DirectionalLight('#fff', 1.6); l.position.set(1, 2, 2); e.add(l); renderer.setPixelRatio(1); renderer.setSize(336, 336, false); const m = new T.Mesh(new T.BufferGeometry(), matDin), b = new T.Box3(), q = new T.Vector3(), z = new T.Vector3(); e.add(m);

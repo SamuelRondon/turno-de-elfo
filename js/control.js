@@ -53,12 +53,12 @@ export class Control {
     if (this.modal) return mejor;
     for (const b of this.botones) if (!b.rect && b.on()) prueba(b.pos, b.radio, { b });
     for (const it of this.items) if (!it.mano && !it.vuela) prueba(this.centro(it, _a), Math.max(0.13, it.radio), { it });
-    if (this.libre && !this.vuelo) for (const e of this.mundo.estantes.values()) { const s0 = e.sitios[0]; if (Math.abs(s0.x - m.pos.x) > 34 || Math.abs(s0.z - m.pos.z) > 22) continue; e.sitios.forEach((s, i) => { if (s.ok) prueba(_a.set(s.x, s.y + 0.23, s.z), 0.26, { e, i }); }); }
+    if (this.libre && !this.vuelo && this.mundo.grupo.visible) for (const e of this.mundo.estantes.values()) { const s0 = e.sitios[0]; if (Math.abs(s0.x - m.pos.x) > 34 || Math.abs(s0.z - m.pos.z) > 22) continue; e.sitios.forEach((s, i) => { if (s.ok) prueba(_a.set(s.x, s.y + 0.23, s.z), 0.26, { e, i }); }); }
     return mejor;
   }
   agarrar(m, it) {
     if (it.mano) it.mano.item = null; it.mano = m; m.item = it; it.quieto = false; it.tocado = true; it.t = 0; it.v.set(0, 0, 0); m.hist.length = 0; const inv = m.quat.clone().invert(); it.relQ = inv.clone().multiply(it.malla.quaternion); it.relP = it.malla.position.clone().sub(m.pos).applyQuaternion(inv);
-    const c = this.centro(it, V()); it.lejos = !this.vr || c.distanceTo(m.pos) > 0.3; if (it.lejos) { const e = new T.Euler().setFromQuaternion(m.quat, 'YXZ'); if (!it.cara) it.relQ = inv.clone().multiply(new T.Quaternion().setFromAxisAngle(ARR, e.y + Math.PI * 0.85)); it.meta = V().set(0, -it.alto / 2, 0).applyQuaternion(it.relQ).add(new T.Vector3(0, 0, -0.1 - it.radio * 0.7)); } sonar('agarrar'); this.vibrar(m); it.coge?.(it, m); this.alAgarrar?.(it, m);
+    const c = this.centro(it, V()); it.lejos = !this.vr || c.distanceTo(m.pos) > 0.3; if (it.lejos) { const e = new T.Euler().setFromQuaternion(m.quat, 'YXZ'); if (!it.cara) it.relQ = inv.clone().multiply(new T.Quaternion().setFromAxisAngle(ARR, e.y + Math.PI * 0.85)); it.meta = V().set(0, -it.alto / 2, 0).applyQuaternion(it.relQ).add(new T.Vector3(0, 0, -0.1 - it.radio * 0.7)); } sonar(COGE[it.tipo] || (it.tipo === 'juguete' ? 'j-' + it.j : 'agarrar'), it.tipo === 'juguete' ? 0.6 : 1); this.vibrar(m); it.coge?.(it, m); this.alAgarrar?.(it, m);
   }
   soltar(m) {
     const it = m.item; if (!it) return; const c = this.centro(it, V()); m.item = null; it.mano = null;
@@ -68,12 +68,12 @@ export class Control {
   enZona(z, p) { return z.dentro ? z.dentro(p) : z.pos.distanceTo(p) < z.r; }
   rayoZona(z, m) { for (let t = 0.3; t < 4.6; t += 0.15) if (this.enZona(z, _b.copy(m.rayP).addScaledVector(m.rayD, t))) return true; return false; }
   bloqueado(x, z, r = 0.27) { for (const c of choques) if (c.y1 > 0.3 && c.y0 < 1.4 && x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) return c; return null; }
-  mover(dx, dz) { this.pasos += Math.hypot(dx, dz); const h = this.cabeza(_a), x = h.x, z = h.z; if (this.bloqueado(x, z)) { const c = this.bloqueado(x, z), r = 0.28, ops = [[c.x0 - r - x, 0], [c.x1 + r - x, 0], [0, c.z0 - r - z], [0, c.z1 + r - z]].sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); for (const [ox, oz] of ops) if (!this.bloqueado(x + ox, z + oz)) { this.rig.position.x += ox; this.rig.position.z += oz; return; } } if (!this.bloqueado(x + dx, z)) this.rig.position.x += dx; else dx = 0; if (!this.bloqueado(x + dx, z + dz)) this.rig.position.z += dz; }
+  mover(dx, dz) { const q = Math.hypot(dx, dz) || 1; this.quiere = { x: dx / q, z: dz / q }; this.pasos += Math.hypot(dx, dz); const h = this.cabeza(_a), x = h.x, z = h.z; if (this.bloqueado(x, z)) { const c = this.bloqueado(x, z), r = 0.28, ops = [[c.x0 - r - x, 0], [c.x1 + r - x, 0], [0, c.z0 - r - z], [0, c.z1 + r - z]].sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); for (const [ox, oz] of ops) if (!this.bloqueado(x + ox, z + oz)) { this.rig.position.x += ox; this.rig.position.z += oz; return; } } if (!this.bloqueado(x + dx, z)) this.rig.position.x += dx; else dx = 0; if (!this.bloqueado(x + dx, z + dz)) this.rig.position.z += dz; }
   girarRig(a) { this.giros++; const h = this.cabeza(V()); this.rig.position.sub(h).applyAxisAngle(ARR, a).add(h); this.rig.rotation.y += a; this.rig.position.y = this.vuelo ? this.rig.position.y : this.alturaExtra; }
   destino(m) { if (m.rayD.y > -0.03) return null; const t = Math.min(10, m.rayP.y / -m.rayD.y), h = this.cabeza(_a); const fx = m.rayP.x + m.rayD.x * t, fz = m.rayP.z + m.rayD.z * t, d = Math.hypot(fx - h.x, fz - h.z), n = Math.ceil(d / 0.2); let ok = null; for (let i = 1; i <= n; i++) { const x = h.x + (fx - h.x) * i / n, z = h.z + (fz - h.z) * i / n; if (this.bloqueado(x, z)) break; ok = { x, z }; } return ok; }
 
   act(t, dt) {
-    let mx = 0, mz = 0, gira = 0, tele = null; const u = this.velo.material.uniforms;
+    this.quiere = null; let mx = 0, mz = 0, gira = 0, tele = null; const u = this.velo.material.uniforms;
     if (this.vr) {
       for (const m of this.manos) { m.activa = false; m.antes = m.press; m.press = false; }
       for (const s of this.src) {
@@ -115,7 +115,7 @@ export class Control {
       const M = it.malla; if (it.mano) { const m = it.mano; if (it.lejos) it.relP.lerp(it.meta, Math.min(1, dt * 12)); M.position.copy(it.relP).applyQuaternion(m.quat).add(m.pos); if (it.cara) { M.position.copy(m.pos).add(_a.set(0, 0.02, 0)); if (!this.vr) { M.position.copy(m.rayP).addScaledVector(m.rayD, it.tipo === 'carta' ? 0.74 : 0.62); M.position.y -= it.tipo === 'carta' ? 0.27 : 0.2; } M.lookAt(ojo.x, ojo.y - 0.15, ojo.z); } else M.quaternion.copy(m.quat).multiply(it.relQ); continue; }
       if (it.vuela) { it.vuela(it, dt); continue; } it.t += dt;
       if (it.quieto) { if (it.est && it.t > 40 && M.position.distanceTo(ojo) > 6) this.quitar(it); else if (it.casa && it.tocado && it.t > 14 && M.position.distanceTo(it.casa.p) > 0.4) this.aCasa(it); continue; }
-      it.v.y -= 9.8 * dt; const x = M.position.x + it.v.x * dt, z = M.position.z + it.v.z * dt, y0 = M.position.y; let suelo = 0, choca = false; for (const c of choques) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) { if (c.y1 <= y0 + 0.14) suelo = Math.max(suelo, c.y1); else if (y0 + it.alto > c.y0) choca = true; } if (choca) { it.v.x *= -0.3; it.v.z *= -0.3; } else { M.position.x = x; M.position.z = z; } let y = y0 + it.v.y * dt; if (y <= suelo) { y = suelo; if (it.v.y < -1.2) sonar('golpe'); it.v.y *= -0.32; it.v.x *= 0.6; it.v.z *= 0.6; if (Math.abs(it.v.y) < 0.6) { it.v.set(0, 0, 0); it.quieto = true; it.t = 0; } } M.position.y = y;
+      it.v.y -= 9.8 * dt; const x = M.position.x + it.v.x * dt, z = M.position.z + it.v.z * dt, y0 = M.position.y; let suelo = 0, choca = false; for (const c of choques) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) { if (c.y1 <= y0 + 0.14) suelo = Math.max(suelo, c.y1); else if (y0 + it.alto > c.y0) choca = true; } if (choca) { it.v.x *= -0.3; it.v.z *= -0.3; } else { M.position.x = x; M.position.z = z; } let y = y0 + it.v.y * dt; if (y <= suelo) { y = suelo; if (it.v.y < -1.2) sonar(it.tipo === 'regalo' || it.tipo === 'practica' ? 'golpe-caja' : BLANDO.includes(it.j) || it.tipo === 'gorro' || it.tipo === 'carta' ? 'golpe-suave' : METAL.includes(it.j) || it.tipo === 'martillo' || it.tipo === 'bola' ? 'golpe-metal' : 'golpe', Math.min(1, -it.v.y / 4)); it.v.y *= -0.32; it.v.x *= 0.6; it.v.z *= 0.6; if (Math.abs(it.v.y) < 0.6) { it.v.set(0, 0, 0); it.quieto = true; it.t = 0; } } M.position.y = y;
       const e = _e.setFromQuaternion(M.quaternion, 'YXZ'); M.quaternion.slerp(_q.setFromEuler(_e2.set(0, e.y, 0)), Math.min(1, dt * 5)); if (y < -5) this.aCasa(it);
       const c = this.centro(it, _b); for (const q of this.zonas) if (q.acepta(it) && this.enZona(q, c)) { q.mete(it, null); break; }
     }
@@ -123,5 +123,6 @@ export class Control {
   }
   aCasa(it) { if (!it.casa) { it.malla.position.y = 0; it.quieto = true; return; } it.malla.position.copy(it.casa.p); it.malla.quaternion.copy(it.casa.q); it.v.set(0, 0, 0); it.quieto = true; it.tocado = false; it.t = 0; }
 }
-const NOMBRES = { carta: 'Carta', galleta: 'Galleta', leche: 'Leche', jengibre: 'Galleta de jengibre', lena: 'Leña', zanahoria: 'Zanahoria', bola: 'Bola dorada', gorro: 'Tu gorro', etiqueta: 'Etiqueta', regalo: 'Regalo', martillo: 'Martillo', nieve: 'Bola de nieve' };
+const COGE = { carta: 'carta', etiqueta: 'etiqueta', galleta: 'galleta-coge', jengibre: 'galleta-coge', horneada: 'galleta-coge', leche: 'leche', lena: 'lena', zanahoria: 'zanahoria', bola: 'bola', gorro: 'gorro', martillo: 'martillo-coge', nieve: 'nieve', regalo: 'regalo', practica: 'regalo', vuelo: 'regalo' }, BLANDO = ['osito', 'conejo', 'pinguino', 'muneca'], METAL = ['camion', 'carro', 'tren', 'avion', 'helicoptero', 'robot', 'trompeta'];
+const NOMBRES = { mini: 'El regalo diminuto', carta: 'Carta', galleta: 'Galleta', leche: 'Leche', jengibre: 'Galleta de jengibre', lena: 'Leña', zanahoria: 'Zanahoria', bola: 'Bola dorada', gorro: 'Tu gorro', etiqueta: 'Etiqueta', regalo: 'Regalo', martillo: 'Martillo', nieve: 'Bola de nieve' };
 const _e = new T.Euler(), _e2 = new T.Euler();

@@ -1,0 +1,66 @@
+// Todo lo que se oye en el juego. La voz se graba a partir de estos textos (programa/voces.mjs) y el subtítulo es el mismo texto: siempre coinciden.
+// Si cambias una frase, vuelve a correr  node programa/voces.mjs  para grabarla.
+import { TURNOS, RECADOS, CHARLA, ELFOS } from './datos.js';
+const NUM = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco'];
+export const NINAS = ['Sofía', 'Emma', 'Valentina', 'Isabella', 'Olivia', 'Camila', 'Martina', 'Renata', 'Elena', 'Julieta', 'Abril', 'Antonella', 'Mía', 'Lucía', 'Amelia'];
+// ---- Santa, sin datos ----
+const S = {
+  tutorial: ['¡Jo, jo, jo! ¡Tú debes de ser el elfo nuevo! Ven, te enseño el taller en un minuto.'],
+  vestir: ['¡Bienvenido al taller! Nadie trabaja aquí en pijama: ponte el traje, los guantes y el gorro.'],
+  papel: ['Ahora, vístelo de fiesta: elige un papel.', 'A la mesa de papeles. ¿Cuál te gusta más?', 'Elige el papel. El que tú quieras, que tienes buen ojo.'],
+  lazo: ['¡Precioso! Baja la palanca y le ponemos el lazo.', 'Falta el lazo. ¡Dale a la palanca!'],
+  etiqueta: ['Pégale la etiqueta, no vaya a ser que se lo dé a otro. Ya me pasó.', 'La etiqueta con el nombre, y queda listo.'],
+  roto: ['¡Uy! Este llegó roto. Toma el martillo y dale tres golpecitos.'],
+  arreglado: ['¡Como nuevo! Ni se nota. Ahora, a ponerle papel.'],
+  apagon: ['¡Ay, se fue la luz! Busca la caja roja con la palanca y bájala. Sigue el camino que brilla.'],
+  luz: ['¡Se hizo la luz! Bien hecho, elfo. ¿En qué estábamos?'],
+  robo: ['¡Eh! ¡Ese es el duende travieso! ¡Se lleva el regalo! ¡Atrápalo!'],
+  atrapado: ['¡Lo atrapaste! Recoge el regalo y al trineo, antes de que vuelva.'],
+  campana: ['¡Saco lleno! Toca la campana y salgo volando.', '¡Todo listo! Dale a la campana, que los renos ya están nerviosos.'],
+  galleta: ['¡Jo, jo, jo! ¡Gracias! Esta no cuenta en la dieta.', '¡Una más! No se lo digas a nadie.', '¡Mmm! Con esta ya van… mejor no las cuento.'],
+  vuelo: ['¡Agárrate fuerte! Toma regalos de la cesta y lánzalos a las chimeneas doradas.'],
+  finVuelo: ['¡Qué puntería! Las chimeneas no tuvieron escapatoria.', '¡Buen vuelo! Los que cayeron en la nieve los recogen los conejos.'],
+  dianas: ['¡Las cinco! ¡Tenemos campeón de nieve! El trofeo es tuyo, y el traje blanco también.'],
+  campanas: ['¡Las doce campanas secretas! Eres el mejor elfo que ha pasado por este taller.'],
+  // el regalo gigante
+  gigante: ['¡Cuidado ahí abajo! Un pueblo entero escribió una sola carta: quieren un osito para la plaza. ¡Uno gigante!'],
+  giganteLazo: ['¡Todo forrado! Ahora tira de la cuerda, que el lazo pesa lo suyo.'],
+  giganteEmpuja: ['¡Precioso! Y ahora… ¡a empujar! Ponte detrás y camina hacia él.'],
+  giganteNieve: ['¡Alto! Hay una montaña de nieve en el camino. ¡Rómpela a golpes!'],
+  giganteElfos: ['¡Uf, cómo pesa! Toca el silbato y pide ayuda a los muchachos.'],
+  giganteVamos: ['¡Eso es trabajo en equipo! ¡Todos juntos, a empujar!'],
+  giganteGlobos: ['¡Llegó! Pero en el trineo no cabe… ¡Que vuele! Infla los globos con la bomba.'],
+  giganteFin: ['¡Está flotando! En mil años de Navidad nunca vi algo así. ¡Toca la campana!'],
+  // el regalo diminuto
+  mini: ['Mira esta carta: es del tamaño de una uña. La firma una familia de ratones. Para entregarles algo hay que ser como ellos. ¡Toma el polvo mágico!'],
+  miniPiezas: ['¡Jo, jo! ¡Pareces una miga! El regalo se cayó en tres partes por la mesa. Búscalas. ¡Y ojo con el ratón de cuerda!'],
+  miniAtrapa: ['¡Te pilló! No muerde, pero empuja. Pasa cuando esté de espaldas.'],
+  miniDomino: ['¡Ya lo tienes completo! La puerta de los ratones está atascada. Empuja la primera ficha de dominó, a ver qué pasa.'],
+  miniEntrega: ['¡Se abrió! Llévales su regalo, que están esperando en la puerta.'],
+  miniFin: ['Un regalo del tamaño de un garbanzo, y mira qué felices. Vuelve a tu tamaño, elfo.'],
+};
+// ---- Santa, según la carta ----
+const PC = {
+  otro: C => C.oculto ? [`Mmm, ese no es. Piensa en la pista. ${C.pista}`] : [`Ese no es. ${C.nino} pide ${C.pide}.`],
+  color: C => [`¡Casi! El juguete es ese, pero el color no: pide ${C.pide}.`],
+  bien: C => [C.s],
+  alTrineo: C => [`¡Listo! El regalo de ${C.nino} va al saco del trineo.`],
+};
+const van = (n, N) => N - n === 1 ? [`¡${NUM[n][0].toUpperCase() + NUM[n].slice(1)} en el saco! Solo falta uno. Hay otra carta en el correo.`] : [`¡Bravo! Van ${NUM[n]} de ${NUM[N]}. Hay otra carta en el correo.`, `¡Al saco! Ya van ${NUM[n]} de ${NUM[N]}. El correo te espera.`];
+// ---- los demás ----
+const O = {
+  duende: { roba: ['¡Ji, ji, ji! ¡Es mío!'], burla: ['¡No me alcanzas!', '¡Ji, ji, ji!', '¡Muy lento, elfo!', '¡Regalito, regalito!', '¡Por aquí, por aquí!'], cansa: ['Uf… me cansé.'], pierde: ['¡Ay! Me atrapaste. ¡Otra vez, otra vez!'] },
+  elfo: { ...Object.fromEntries(ELFOS.map((t, i) => ['e' + i, [t]])), ...Object.fromEntries([['vehiculos', 'roja'], ['aviones', 'azul'], ['peluches', 'rosa'], ['munecas', 'morada'], ['musica', 'amarilla'], ['juegos', 'verde']].map(([a, c]) => ['ala-' + a, [`Creo que está en el ala ${c}.`]])), empuja: ['¡A la una, a las dos y a las tres!'], llega: ['¡Ya vamos! ¡Todos a empujar!'], hurra: ['¡Hurra! ¡Lo logramos!'], tiro: ['¡Buen tiro!', '¡En el blanco!', '¡Qué puntería!'] },
+  raton: { gracias: ['¡Es del tamaño justo! ¡Gracias, elfo gigante! Bueno, hoy no tan gigante.'], hola: ['¡Llegó! ¡Llegó! ¡Santa sí leyó nuestra carta!'] },
+};
+const ult = {}; const elige = (k, L) => { if (L.length === 1) return L[0]; let i; do i = Math.random() * L.length | 0; while (i === ult[k]); ult[k] = i; return L[i]; };
+export const frase = (k, C) => elige(k, k in S ? S[k] : PC[k](C));
+export const avance = (n, N) => elige('avance', van(n, N));
+export const de = (quien, k) => elige(quien + k, O[quien][k]);
+export const vozNino = C => NINAS.includes(C.nino) ? 'nina' : 'nino';
+// Clave corta y estable de cada grabación.
+export function clave(quien, txt) { let a = 0x811c9dc5, b = 5381; for (const x of quien + '|' + txt) { const k = x.codePointAt(0); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = (Math.imul(b, 33) + k) >>> 0; } return a.toString(36) + b.toString(36); }
+export function todas() {
+  const L = [], p = (q, t) => L.push([q, t]); for (const k in S) S[k].forEach(t => p('santa', t)); for (const T of TURNOS) { p('santa', T.intro); p('santa', T.fin); T.cartas.forEach(C => { p(vozNino(C), C.texto); for (const k in PC) PC[k](C).forEach(t => p('santa', t)); }); for (let n = 1; n < T.cartas.length; n++) van(n, T.cartas.length).forEach(t => p('santa', t)); }
+  for (const k in RECADOS) { p('santa', RECADOS[k].pide); p('santa', RECADOS[k].gracias); } for (const [, R] of CHARLA) R.forEach(t => p('santa', t)); for (const q in O) for (const k in O[q]) O[q][k].forEach(t => p(q, t)); const v = new Set(); return L.filter(([q, t]) => !v.has(q + t) && v.add(q + t));
+}
