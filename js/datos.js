@@ -1,5 +1,5 @@
 // Todo el contenido editable: alas, juguetes, cartas y turnos.
-export const COL = { rojo: '#e0252f', azul: '#2f74e8', verde: '#2fae52', amarillo: '#ffc72e', rosa: '#ff7fb5', morado: '#9455e0', blanco: '#f7f3ea', marron: '#a8683a', dorado: '#f2b430', naranja: '#ff8a2b', jengibre: '#b5713a', hielo: '#8fd0f5', renito: '#8f5a33', nieve: '#eef6ff' };
+export const COL = { rojo: '#e0252f', azul: '#2f74e8', verde: '#2fae52', amarillo: '#ffc72e', rosa: '#ff7fb5', morado: '#9455e0', blanco: '#f7f3ea', marron: '#a8683a', dorado: '#f2b430', naranja: '#ff8a2b', jengibre: '#b5713a', hielo: '#8fd0f5', renito: '#8f5a33', nieve: '#eef6ff', feria: '#7a35b8' };
 
 // lado -1 = izquierda mirando al norte, +1 = derecha; z = centro del ala
 export const ALAS = [
@@ -68,9 +68,9 @@ export const TURNOS = [
     c('Simón', 6, 'camion', 'verde', 'un camión verde', 'Es el último regalo que falta en mi calle. Un camión VERDE, para repartir como Santa.', 'Está en VEHÍCULOS, el ala roja.', 'Repartí galletas a todos los vecinos. ¡Jo, jo, jo!', '¡El último de la noche! Y miren: quiere ser como yo.')] },
 ];
 export const RECADOS = {
-  galleta: { obj: 'Llévale una galleta a Santa', pide: 'El saco está lleno, ¡pero yo estoy vacío! ¿Me traes una galleta de la cocina?', gracias: '¡Mmm! Crujiente por fuera y suave por dentro. Como yo.' },
+  galleta: { obj: 'Llévale una galleta a Santa', pide: 'El saco está lleno, ¡pero yo estoy vacío! ¿Me traes una galleta de la cocina?', gracias: '¡Qué delicia! Crujiente por fuera y suave por dentro. Como yo.' },
   leche: { obj: 'Llévale un vaso de leche a Santa', pide: 'Tanto susto me dio sed. Tráeme un vaso de leche de la cocina, por favor.', gracias: '¡Ah, fresquita! ¿Tengo bigote blanco? Siempre lo tengo.' },
-  lena: { obj: 'Echa un tronco a la chimenea', pide: '¡Brrr! El fuego se está apagando. Echa un tronco a la chimenea, que se me congela la barba.', gracias: '¡Eso es! Ya siento los dedos de los pies. Los diez.' },
+  lena: { obj: 'Echa un tronco a la chimenea', pide: '¡Uy, qué frío! El fuego se está apagando. Echa un tronco a la chimenea, que se me congela la barba.', gracias: '¡Eso es! Ya siento los dedos de los pies. Los diez.' },
   zanahoria: { obj: 'Dale una zanahoria a un reno', pide: 'Los renos no vuelan con la panza vacía. Toma una zanahoria de la caja y dásela a uno.', gracias: '¡Mira qué contento! Con eso vuela hasta la China.' },
   bola: { obj: 'Cuelga la bola dorada en el árbol', pide: 'Al árbol le falta su bola dorada. Está junto a la cocina. ¡Cuélgala tú!', gracias: '¡Qué hermoso! Ahora sí parece Navidad.' },
   galletas: { obj: 'Hornea 3 galletas en la fábrica', pide: '¡Faltan galletas para el viaje! Ve a la fábrica y hornea tres. Yo pruebo una, para control de calidad.', gracias: '¡Recién horneadas! Eres todo un panadero. Bueno, ya quedan dos.' },
@@ -93,10 +93,21 @@ export const CHARLA = [
   ['¿Me das un abrazo?', ['¡Ven acá, elfo! ¡Jo, jo, jo! El taller no sería igual sin ti.', '¡Claro que sí! Y mañana, uno para tu familia de mi parte.']],
 ];
 // Lo que dicen los elfos cuando te acercas.
-export const ELFOS = ['¡Hola, compañero!', '¡Ya casi es Navidad!', '¿Probaste las galletas?', '¡Qué buen traje!', '¡Vamos, que se hace tarde!', 'Santa está de buen humor hoy.', '¡Tic, tac! ¡A envolver!', '¿Oíste una campanita?', 'Me duele el dedo del martillo.', 'El duende me escondió las tijeras.', '¡Feliz casi Navidad!', 'Shhh, estoy cantando bajito.'];
+export const ELFOS = ['¡Hola, compañero!', '¡Ya casi es Navidad!', '¿Probaste las galletas?', '¡Qué buen traje!', '¡Vamos, que se hace tarde!', 'Santa está de buen humor hoy.', '¡Tic, tac! ¡A envolver!', '¿Oíste una campanita?', 'Me duele el dedo del martillo.', 'El duende me escondió las tijeras.', '¡Feliz casi Navidad!', 'Silencio, que estoy cantando bajito.'];
 
 // Vestuario. precio 0 = gratis. Los de pago todavía no se pueden comprar: falta conectar la tienda.
 export const SKINS = {
-  elfo: { verde: ['Elfo clásico', 0], rojo: ['Elfo rojo', 0], azul: ['Elfo azul', 0], nieve: ['Campeón de nieve', 0, 'Dale a las 5 dianas de nieve'], jengibre: ['Galleta de jengibre', 1], hielo: ['Copo de nieve', 1], renito: ['Reno ayudante', 1], dorado: ['Elfo dorado', 1] },
+  elfo: { verde: ['Elfo clásico', 0], rojo: ['Elfo rojo', 0], azul: ['Elfo azul', 0], nieve: ['Campeón de nieve', 0, 'Dale a las 5 dianas de nieve, afuera del taller', 'Premio: 5 dianas'], feria: ['Rey de la feria', 0, 'Gana una estrella en los 5 minijuegos', 'Premio: la feria'], jengibre: ['Galleta de jengibre', 1], hielo: ['Copo de nieve', 1], renito: ['Reno ayudante', 1], dorado: ['Elfo dorado', 1] },
   santa: { rojo: ['Santa clásico', 0], verde: ['Santa antiguo', 1], hielo: ['Santa de hielo', 1], playa: ['Santa en la playa', 1], dorado: ['Santa dorado', 1] },
 };
+
+// Los minijuegos. tiempo: segundos (0 = sin reloj). metas: puntos para 1, 2 y 3 estrellas. pc: ayuda propia del teclado y mouse.
+export const FERIA = {
+  renos: { nombre: 'Renos hambrientos', color: '#1f7a40', tiempo: 50, metas: [10, 22, 36], uno: 'punto', varios: 'puntos', nuevo: 'Dale a cada reno lo que pide', ayuda: 'Toma la comida y lánzasela al reno que la pide', pc: 'Clic en la cesta (o teclas 1, 2 y 3) y clic en el reno' },
+  nieve: { nombre: 'Guerra de nieve', color: '#2559c9', tiempo: 50, metas: [10, 20, 32], uno: 'punto', varios: 'puntos', nuevo: 'Duendes contra ti: ¡apunta!', ayuda: '¡Dales con la nieve! Aprieta, lanza y esquiva', pc: '¡Clic para lanzar! Muévete para esquivar' },
+  topos: { nombre: 'Tapa-duendes', color: '#7a35b8', tiempo: 45, metas: [12, 26, 42], uno: 'golpe', varios: 'golpes', nuevo: 'Martillo en mano. ¡Al pingüino no!', ayuda: '¡Martillazo a los duendes! A los pingüinos no', pc: '¡Clic en los duendes! A los pingüinos no' },
+  eco: { nombre: 'El eco de las campanas', color: '#a86a00', tiempo: 0, metas: [3, 5, 8], uno: 'melodía', varios: 'melodías', nuevo: 'Escucha y repite la melodía', ayuda: 'Escucha la melodía y repítela' },
+  lluvia: { nombre: 'Lluvia de regalos', color: '#b81a26', tiempo: 45, metas: [12, 22, 34], uno: 'punto', varios: 'puntos', nuevo: 'Atrapa regalos, esquiva el carbón', ayuda: 'Atrápalos con las manos. ¡El carbón no!', pc: 'Pasa la mira por los regalos. ¡El carbón no!' },
+};
+// ¿Ya ganó este traje de premio?
+export const ganado = (id, p) => id === 'nieve' ? !!p.dianas : id === 'feria' ? Object.keys(FERIA).every(k => p.feria?.[k]?.e > 0) : true;

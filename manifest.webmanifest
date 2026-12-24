@@ -1,0 +1,19 @@
+{
+  "id": "/turno-de-elfo/",
+  "name": "Turno de Elfo",
+  "short_name": "Turno de Elfo",
+  "description": "Trabaja como elfo en el taller de Papá Noel: cartas, juguetes, renos y cinco minijuegos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0a1024",
+  "theme_color": "#7a1620",
+  "categories": ["games", "kids"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/icono-lleno-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

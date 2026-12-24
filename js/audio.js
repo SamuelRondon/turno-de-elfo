@@ -7,7 +7,7 @@ const buf = {}, pide = {}, raiz = new URL('..', import.meta.url);
 const carga = ruta => pide[ruta] ??= fetch(new URL(ruta, raiz)).then(r => { if (!r.ok) throw new Error(ruta); return r.arrayBuffer(); }).then(a => ctx.decodeAudioData(a)).then(b => buf[ruta] = b).catch(() => { delete pide[ruta]; });
 const SONIDOS = 'campana campanita cascabel cascabel2 cascabel3 agarrar soltar golpe golpe-suave golpe-metal golpe-caja papel carta etiqueta morder beber leche lena bola gorro martillo-coge zanahoria galleta-coge regalo fuego palanca bien mal magia triunfo nieve diana golpeM prensa vapor crema apaga enciende viento martillo toque trueno rueda silbato inflar encoge crece domino cuerda chillido cohetes resorte caballo globo'.split(' ');
 const JUG = 'camion carro tren avion cohete helicoptero osito conejo pinguino muneca castillo unicornio tambor guitarra trompeta robot rompecabezas patineta'.split(' ');
-const NIVEL = { campana: 1.1, toque: 0.35, martillo: 0.45, cascabel: 0.4, cascabel2: 0.4, cascabel3: 0.4, agarrar: 0.5, soltar: 0.5, viento: 0.7, trueno: 1.5, rueda: 0.7, silbato: 0.6, chillido: 0.6 };
+const NIVEL = { campana: 1.1, toque: 0.35, martillo: 0.45, cascabel: 0.4, cascabel2: 0.4, cascabel3: 0.4, agarrar: 0.5, soltar: 0.5, viento: 0.7, trueno: 1, mal: 0.7, 'j-camion': 0.7, 'j-robot': 0.7, 'j-carro': 0.7, rueda: 0.7, silbato: 0.6, chillido: 0.6 };
 function toca(b, dest, v = 1, tono = 1) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = tono; g.gain.value = v; s.connect(g).connect(dest); s.start(); return { s, g }; }
 const f = n => 440 * 2 ** ((n - 69) / 12);
 // [nota MIDI, tiempos]; 0 = silencio
@@ -66,8 +66,10 @@ export const son = {
   cascabel: t => soplo(t, .09, 7500, .25, 'bandpass', 8), viento: t => soplo(t, 2.2, 500, .3, 'lowpass'), martillo: (t, v) => tono(t, 1300, 900, .05, .16 * v, 'triangle'),
   toque: t => tono(t, 700, 900, .04, .1),
 };
+// Los que llevan melodía no cambian de tono al azar: sonarían desafinados.
+const AFINADO = /^(nota\d|campan|bien$|mal$|magia$|triunfo$|enciende$|diana$|encoge$|crece$|globo$|j-(muneca|castillo|unicornio|guitarra|trompeta|tren|osito|robot)$)/;
 const VAR = { cascabel: ['cascabel', 'cascabel2', 'cascabel3'] };
-export function sonar(n, v = 1, tono = 1) { if (!ctx || ctx.state !== 'running') return; const q = VAR[n] ? VAR[n][Math.random() * VAR[n].length | 0] : n, b = buf[`sonidos/${q}.ogg`]; if (b) toca(b, efectos, v * (NIVEL[q] ?? 0.9), tono * (0.97 + Math.random() * 0.06)); else son[n]?.(ctx.currentTime + .01, v); }
+export function sonar(n, v = 1, tono = 1) { if (!ctx || ctx.state !== 'running') return; const q = VAR[n] ? VAR[n][Math.random() * VAR[n].length | 0] : n, b = buf[`sonidos/${q}.ogg`]; if (b) toca(b, efectos, v * (NIVEL[q] ?? 0.9), AFINADO.test(q) ? tono : tono * (0.97 + Math.random() * 0.06)); else son[n]?.(ctx.currentTime + .01, v); }
 export function volumen(m, e) { if (ctx) { musica.gain.value = m * .17; efectos.gain.value = e * .6; voces.gain.value = Math.min(1, e) * 1.05; } }
 
 // sens: mouse y giro suave · vel: caminar · giro: grados por toque (0 = suave) · borde: oscurecer al moverse
