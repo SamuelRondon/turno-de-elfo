@@ -77,7 +77,7 @@ export function sonar(n, v = 1, tono = 1) { if (!ctx || ctx.state !== 'running')
 export function volumen(m, e) { if (ctx) { musica.gain.value = m * .17; efectos.gain.value = e * .6; voces.gain.value = Math.min(1, e) * 1.05; } }
 
 // sens: mouse y giro suave · vel: caminar · giro: grados por toque (0 = suave) · borde: oscurecer al moverse
-export const FABRICA = { musica: 1, efectos: 1, voz: true, sens: 1, vel: 1, giro: 30, borde: true, vibra: true };
+export const FABRICA = { musica: 1, efectos: 1, voz: true, sens: 1, vel: 1, giro: 30, borde: true, vibra: true, guia: false };
 export const ajustes = { ...FABRICA };
 // ---- voces ---- Cada frase es una grabación en español. Devuelve cuántos segundos hay que mostrar el subtítulo.
 let habla = null, turnoV = 0;
