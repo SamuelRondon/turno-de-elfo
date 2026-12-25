@@ -16,6 +16,10 @@ const TEMAS = [
   { bpm: 112, n: [[79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1], [74, .5], [76, .5], [77, .5], [74, .5], [76, 1.5], [74, .5], [72, 1], [71, 1], [72, 2], [79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1], [74, .5], [76, .5], [77, .5], [74, .5], [76, 1.5], [74, .5], [72, 1], [71, 1], [72, 2]], b: [48, 48, 55, 48, 48, 48, 55, 48] },
   { bpm: 72, n: [[79, 1.5], [81, .5], [79, 1], [76, 3], [79, 1.5], [81, .5], [79, 1], [76, 3], [86, 2], [86, 1], [83, 3], [84, 2], [84, 1], [79, 3], [81, 2], [81, 1], [84, 1.5], [83, .5], [81, 1], [79, 1.5], [81, .5], [79, 1], [76, 3]], b: [48, 48, 48, 48, 55, 55, 48, 48, 53, 53, 48, 48], c: 3 },
 ];
+// Persecución: «En la gruta del rey de la montaña» (Grieg, dominio público). Cada vuelta va más rápido.
+const _g = (s, L) => L.map(([n, d]) => [n + s, d]), _ga = [[71, .5], [73, .5], [74, .5], [76, .5], [78, .5], [74, .5], [78, 1], [77, .5], [73, .5], [77, 1], [76, .5], [72, .5], [76, 1], [71, .5], [73, .5], [74, .5], [76, .5], [78, .5], [74, .5], [78, .5], [83, .5], [81, .5], [78, .5], [74, .5], [78, .5], [81, 2]];
+const GRUTA = { n: [..._ga, ..._g(7, _ga)], b: [47, 47, 47, 50, 54, 54, 54, 57], s: .12 }; let caza = 0;
+export function persecucion(si) { if (!!caza === si) return; caza = si ? 1 : 0; otraCancion(); }
 export function iniciar() {
   if (ctx) { ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -35,10 +39,10 @@ function campana(n, t, dur, v, dest = musica) {
 function programar() {
   if (ctx.state !== 'running') return; if (sig < ctx.currentTime) sig = ctx.currentTime + .1;
   if (sig > ctx.currentTime + 1.5) return;
-  const T = TEMAS[tema++ % TEMAS.length], q = 60 / T.bpm, C = T.c || 4; bus = ctx.createGain(); bus.connect(musica); let t = sig;
-  for (const [n, d] of T.n) { if (n) campana(n, t, d * q + .5, .5, bus); t += d * q; }
+  const T = caza ? { ...GRUTA, bpm: Math.min(196, 122 + 16 * caza++) } : TEMAS[tema++ % TEMAS.length], q = 60 / T.bpm, C = T.c || 4; bus = ctx.createGain(); bus.connect(musica); let t = sig;
+  for (const [n, d] of T.n) { if (n) campana(n, t, d * q + (T.s ?? .5), .5, bus); t += d * q; }
   T.b.forEach((b, i) => { const tt = sig + i * C * q; for (const [dn, dt] of [[0, 0], [7, 1], [12, 2], [7, 3]]) if (dt < C) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f(b + dn); g.gain.setValueAtTime(.28, tt + dt * q); g.gain.exponentialRampToValueAtTime(.001, tt + dt * q + q * .95); o.connect(g).connect(bus); o.start(tt + dt * q); o.stop(tt + dt * q + q); } });
-  sig = t + q * 2;
+  sig = t + (caza ? 0 : q * 2);
 }
 // Cambia de canción ya mismo (el gramófono).
 export function otraCancion() { if (!ctx || !bus) return; bus.gain.setTargetAtTime(0, ctx.currentTime, 0.08); sig = ctx.currentTime + 0.5; programar(); }

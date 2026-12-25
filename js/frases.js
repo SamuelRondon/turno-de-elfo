@@ -22,6 +22,18 @@ const S = {
   finVuelo: ['¡Qué puntería! Las chimeneas no tuvieron escapatoria.', '¡Buen vuelo! Los que cayeron en la nieve los recogen los conejos.'],
   dianas: ['¡Las cinco! ¡Tenemos campeón de nieve! El trofeo es tuyo, y el traje blanco también.'],
   campanas: ['¡Las doce campanas secretas! Eres el mejor elfo que ha pasado por este taller.'],
+  robo2: ['¡Trasto, otra vez! Dice que es para jugar. ¡Atrápalo, que se hace tarde!'],
+  // la lista robada
+  pista0: ['¡Un momento! ¿Y mi lista de Navidad? Estaba aquí mismo… ¡Mira, huellas moradas! Síguelas, elfo.'],
+  pista0b: ['¡Fue el duende! Sin la lista no sé qué casa es cuál. Tranquilo, elfo: lo vamos a encontrar.'],
+  pista1: ['¿Oyes eso? Algo está saltando por ahí. ¡Y hay más huellas moradas! Ve a ver.'],
+  pista1b: ['¿Apagar la luz y llevarse el saco? ¡Qué descaro! Mañana, los ojos bien abiertos.'],
+  caza: ['¡Se lleva el saco entero! ¡Súbete al trineo, elfo, que a ese lo alcanzamos!'],
+  cazaVuelo: ['¡Allá va! Lánzale bolas de nieve, y atrapa los regalos que se le caigan.'],
+  cazaMitad: ['¡Muy bien, ya van dos! Cuidado, que ahora él también lanza.'],
+  cazaMano: ['¡Se le rompió el cohete! ¡Dale la mano, elfo, que se cae!'],
+  cazaCarta: ['¡Ay, Trasto! Claro que estás en la lista. Lo que nunca me llegó fue tu carta. Escríbela, que yo la leo.'],
+  cazaFin: ['El saco, la lista y un amigo nuevo. ¡Qué noche! Toca la campana, elfo.'],
   // el regalo gigante
   gigante: ['¡Cuidado ahí abajo! Un pueblo entero escribió una sola carta: quieren un osito para la plaza. ¡Uno gigante!'],
   giganteLazo: ['¡Todo forrado! Ahora tira de la cuerda, que el lazo pesa lo suyo.'],
@@ -49,7 +61,8 @@ const PC = {
 const van = (n, N) => N - n === 1 ? [`¡${NUM[n][0].toUpperCase() + NUM[n].slice(1)} en el saco! Solo falta uno. Hay otra carta en el correo.`] : [`¡Bravo! Van ${NUM[n]} de ${NUM[N]}. Hay otra carta en el correo.`, `¡Al saco! Ya van ${NUM[n]} de ${NUM[N]}. El correo te espera.`];
 // ---- los demás ----
 const O = {
-  duende: { roba: ['¡Ji, ji, ji! ¡Es mío!'], burla: ['¡No me alcanzas!', '¡Ji, ji, ji!', '¡Muy lento, elfo!', '¡Regalito, regalito!', '¡Por aquí, por aquí!'], cansa: ['Uf… me cansé.'], pierde: ['¡Ay! Me atrapaste. ¡Otra vez, otra vez!'] },
+  duende: { roba: ['¡Ji, ji, ji! ¡Es mío!'], burla: ['¡No me alcanzas!', '¡Ji, ji, ji!', '¡Muy lento, elfo!', '¡Regalito, regalito!', '¡Por aquí, por aquí!'], cansa: ['Uf… me cansé.'], pierde: ['¡Ay! Me atrapaste. ¡Otra vez, otra vez!'],
+    nota0: ['¡Ji, ji! La lista la tengo yo. ¡A que no me encuentras!'], nota1: ['¡Sorpresa! ¡Ji, ji, ji! ¡Caíste en mi caja!'], huye: ['¡El saco es mío! ¡Adiós, lentos!'], golpe: ['¡Ay! ¡Mi regalo!', '¡Oye! ¡Eso está frío!', '¡Ay, ay! ¡No vale!'], cae: ['¡Ay, ay, ay! ¡Se rompió! ¡Ayuda!'], salvado: ['¿Me salvaste? ¿A mí? Pero si yo les robé todo.'], porque: ['Solo quería ver si mi nombre estaba en la lista. Me llamo Trasto. Nunca me han traído un regalo.'], amigo: ['¡Mira, elfo! ¡Sin manos!', '¡Hola, amigo! ¿Viste mi patineta?', '¡Soy el más rápido del Polo Norte!'] },
   elfo: { ...Object.fromEntries(ELFOS.map((t, i) => ['e' + i, [t]])), ...Object.fromEntries([['vehiculos', 'roja'], ['aviones', 'azul'], ['peluches', 'rosa'], ['munecas', 'morada'], ['musica', 'amarilla'], ['juegos', 'verde']].map(([a, c]) => ['ala-' + a, [`Creo que está en el ala ${c}.`]])), empuja: ['¡A la una, a las dos y a las tres!'], llega: ['¡Ya vamos! ¡Todos a empujar!'], hurra: ['¡Hurra! ¡Lo logramos!'], tiro: ['¡Buen tiro!', '¡En el blanco!', '¡Qué puntería!'],
     'f-hola': ['¡Bienvenido a la feria de los elfos! Hay cinco juegos. Toca una estrella y a jugar.'], 'f-renos': ['¡Los renos tienen hambre! Mira qué pide cada uno y lánzale su comida. ¡Rápido!'], 'f-nieve': ['¡Guerra de nieve! Los duendes se esconden en el fuerte. Dales a todos, y el dorado vale triple.'], 'f-topos': ['¡Los duendes se metieron en las cajas! Dales con el martillo. Pero a los pingüinos no, ¿eh?'], 'f-eco': ['Las campanas cantan una melodía. Escúchala bien y repítela. Cada vez es más larga.'], 'f-lluvia': ['¡El cañón de regalos se volvió loco! Atrápalos todos, y cuidado con el carbón.'],
     'f-tres': ['¡Tres estrellas! ¡Eres una leyenda!', '¡Increíble! ¡Tres estrellas!'], 'f-bien': ['¡Muy bien jugado!', '¡Bien hecho! ¿Vamos por más estrellas?'], 'f-otra': ['¡Casi! Inténtalo otra vez.', 'Estuviste cerca. ¿Otra ronda?'], 'f-premio': ['¡Ganaste en los cinco juegos! Este traje es para ti: ¡eres el rey de la feria!'] },
@@ -59,7 +72,7 @@ const ult = {}; const elige = (k, L) => { if (L.length === 1) return L[0]; let i
 export const frase = (k, C) => elige(k, k in S ? S[k] : PC[k](C));
 export const avance = (n, N) => elige('avance', van(n, N));
 export const de = (quien, k) => elige(quien + k, O[quien][k]);
-export const vozNino = C => NINAS.includes(C.nino) ? 'nina' : 'nino';
+export const vozNino = C => C.nino === 'Trasto' ? 'duende' : NINAS.includes(C.nino) ? 'nina' : 'nino';
 // Clave corta y estable de cada grabación.
 export function clave(quien, txt) { let a = 0x811c9dc5, b = 5381; for (const x of quien + '|' + txt) { const k = x.codePointAt(0); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = (Math.imul(b, 33) + k) >>> 0; } return a.toString(36) + b.toString(36); }
 export function todas() {
