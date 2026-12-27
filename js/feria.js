@@ -105,7 +105,7 @@ export class Feria {
     const E = this.j.elfos, g = this.elfo = new T.Group(), t = new T.MeshLambertMaterial({ vertexColors: true, color: '#7a35b8' }), m = (M, mat, y = 0, x = 0) => { const o = new T.Mesh(M[0].geometry, mat); o.position.set(x, y, 0); g.add(o); return o; }; m(E.torso, t); m(E.fijo, matDin); this.cabE = new T.Group(); this.cabE.position.y = 1.08; g.add(this.cabE); for (const [M, q] of [[E.cara, matDin], [E.gorro, t], [E.casca, matDin]]) this.cabE.add(new T.Mesh(M[0].geometry, q)); this.brE = [-1, 1].map(s => { const b = m(E.brazo, t, 0.98, s * 0.2); b.rotation.z = s * 0.12; return b; }); for (const s of [-1, 1]) m(E.pierna, matDin, 0.53, s * 0.09); g.scale.setScalar(1.15); this.g.add(g); this.animo = 0; this.elfoA(null);
   }
   elfoA(e) { const p = e ? this.aqui(e, 2.05, 0, 3.3) : V(-1.5, 0, CZ - 4.2); this.elfo.position.copy(p); this.animo = 2; }
-  puede() { return ['menu', 'carta', 'buscar', 'papel', 'lazo', 'etiqueta', 'trineo', 'recado', 'campana'].includes(this.j.paso) && !this.j.ctrl.vuelo; }
+  puede() { return ['menu', 'carta', 'buscar', 'papel', 'lazo', 'etiqueta', 'trineo', 'recado', 'campana', 'espera'].includes(this.j.paso) && !this.j.ctrl.vuelo; }
   entrar(id) {
     const j = this.j, c = j.ctrl; if (this.dentro) { this.res.cerrar(); this.parar(); this.fase = 'plaza'; this.llegar(id); j.pinta(); return true; } if (!this.puede()) { j.aviso('Termina esto primero y luego vas a la feria.'); return false; }
     this.libre = j.paso === 'menu'; c.activoPC = true; const h = c.cabeza(), f = V(0, 0, -1).applyQuaternion(c.camara.getWorldQuaternion(new T.Quaternion())); c.fMeta = 0; c.alSoltar = it => this.alSoltar(it); this.antes = { paso: j.paso, tPaso: j.tPaso, x: h.x, z: h.z, yaw: Math.atan2(-f.x, -f.z), sv: j.santa.g.visible, tv: j.trineo.g.visible };
@@ -124,8 +124,8 @@ export class Feria {
 
   // ---------- una partida ----------
   juega(id) { return this.fase === 'juega' && this.juego?.id === id; }
-  empezar(e) {
-    const j = this.j, c = j.ctrl; if (this.fase !== 'plaza' && this.fase !== 'fin') return; this.res.cerrar(); this.juego = e; this.fase = 'cuenta'; this.cuenta = 3.6; this.nCuenta = 9; this.pts = 0; this.t = FERIA[e.id].tiempo; this.rit = 0; this.racha = 0; this.tS = 0; for (const q of this.puestos) q.bot.visible = false; this.reinicia(e);
+  empezar(e, retado) {
+    const j = this.j, c = j.ctrl; if (this.fase !== 'plaza' && this.fase !== 'fin') return; j.amigos?.reto(e.id, retado); this.res.cerrar(); this.juego = e; this.fase = 'cuenta'; this.cuenta = 3.6; this.nCuenta = 9; this.pts = 0; this.t = FERIA[e.id].tiempo; this.rit = 0; this.racha = 0; this.tS = 0; for (const q of this.puestos) q.bot.visible = false; this.reinicia(e);
     const h = c.cabeza(); if (Math.hypot(h.x - e.P.x, h.z - e.P.z) > 0.7) c.colocar(e.P.x, e.P.z, e.yaw); this.elfoA(e); this.explica(e); this.pinta(e); j.pinta();
   }
   reinicia(e) {
@@ -135,7 +135,7 @@ export class Feria {
   parar() { if (this.juego) this.reinicia(this.juego); this.juego = null; this.num.visible = false; for (const q of this.puestos) q.bot.visible = true; }
   suma(n, p, col) { this.pts = Math.max(0, this.pts + n); if (n > 0) { this.animo = Math.max(this.animo, n > 1 ? 1.6 : 0.8); this.j.chispas(p, n > 1 ? 46 : 22, col); sonar(n > 1 ? 'magia' : 'campanita', 0.7); } else { sonar('mal'); this.j.chispas(p, 14, '#6a6a78'); } this.pinta(this.juego); }
   terminar() {
-    const j = this.j, e = this.juego, F = FERIA[e.id], D = this.datos, a = D[e.id] || { r: 0, e: 0 }, s = estrellasDe(e.id, this.pts), rec = this.pts > a.r, antes = this.premio(), pts = this.pts; D[e.id] = { r: Math.max(a.r, pts), e: Math.max(a.e, s) }; j.recordar({ feria: D }); this.parar(); this.fase = 'fin'; const gana = !antes && this.premio();
+    const j = this.j, e = this.juego, F = FERIA[e.id], D = this.datos, a = D[e.id] || { r: 0, e: 0 }, s = estrellasDe(e.id, this.pts), rec = this.pts > a.r, antes = this.premio(), pts = this.pts; D[e.id] = { r: Math.max(a.r, pts), e: Math.max(a.e, s) }; j.recordar({ feria: D }); this.parar(); this.fase = 'fin'; j.amigos?.finReto(e.id, pts); const gana = !antes && this.premio();
     sonar(s ? 'triunfo' : 'bien'); if (s === 3) j.cosas.fiesta(this.aqui(e, 0, 5.5, 7)); this.pinta(e); const d = j.dice(de('elfo', s === 3 ? 'f-tres' : s ? 'f-bien' : 'f-otra'), 'elfo', 'Elfo'); if (gana) { j.luego(d, () => { j.ponerSkin('elfo', 'feria', 0); j.dice(de('elfo', 'f-premio'), 'elfo', 'Elfo'); }); }
     const falta = F.metas[s], h = j.ctrl.cabeza(); this.res.abrir((x, w, H) => { marco(x, w, H); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#ffe9a8'; x.font = '700 88px Navidad, serif'; x.fillText(F.nombre, w / 2, 120, w - 90); x.font = '150px sans-serif'; for (let i = 0; i < 3; i++) { x.fillStyle = i < s ? '#ffd34d' : '#4c0d14'; x.fillText('★', w / 2 + (i - 1) * 180, 290); } x.fillStyle = '#fff'; x.font = '84px Mano, cursive'; x.fillText(`${pts} ${pts === 1 ? F.uno : F.varios}`, w / 2, 405, w - 90); x.font = '50px Mano, cursive'; x.fillStyle = '#ffe9d0'; x.fillText(rec && pts ? '¡Récord nuevo!' : `Tu récord: ${Math.max(a.r, pts)}`, w / 2, 478); if (falta) x.fillText(`Con ${falta} ganas ${s + 1 === 1 ? 'la primera estrella' : `${s + 1} estrellas`}`, w / 2, 545, w - 90); else x.fillText('¡Las tres estrellas son tuyas!', w / 2, 545); }, [{ id: 'f-otra', x: 60, y: 610, w: 475, h: 120, s: 60, txt: 'Otra vez', col: '#1f8a45', act: () => this.empezar(e) }, { id: 'f-plaza', x: 565, y: 610, w: 475, h: 120, s: 60, txt: 'Otro juego', col: '#2559c9', act: () => { this.res.cerrar(); this.fase = 'plaza'; j.pinta(); } }]);
     this.res.poner(V(e.P.x + e.d.x * 1.55, h.y + 0.02, e.P.z + e.d.z * 1.55), h); j.pinta();

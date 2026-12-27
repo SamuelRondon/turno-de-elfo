@@ -32,7 +32,7 @@ h1{font:700 clamp(50px,9.5vh,96px)/.9 Navidad,serif;margin:0 0 14px;color:#fff;t
 #luces i:nth-child(4n+1){--c:#ffd34d}#luces i:nth-child(4n+2){--c:#4be07e;animation-delay:.6s}#luces i:nth-child(4n+3){--c:#ff5a5a;animation-delay:1.2s}#luces i:nth-child(4n){--c:#6cc3ff;animation-delay:1.8s}
 @keyframes luz{50%{opacity:.35}}
 [role=tablist]{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-[role=tab]{flex:1 1 auto;font:21px Mano,sans-serif;color:#fff8ea;background:var(--vino);border:0;border-radius:12px;padding:9px 14px;cursor:pointer}
+[role=tab]{flex:1 1 auto;font:20px Mano,sans-serif;color:#fff8ea;background:var(--vino);border:0;border-radius:12px;padding:9px 10px;cursor:pointer}
 [role=tab]:hover{background:#96202c}[role=tab][aria-selected=true]{background:var(--oro);color:#5c1119}
 p{margin:0 0 12px;font-size:20px}h2{font:700 28px/1.1 Navidad,serif;color:var(--rojo);margin:0 0 8px}
 .b{font:23px Mano,sans-serif;padding:12px 24px;border-radius:14px;border:0;cursor:pointer;color:#fff;background:var(--rojo);box-shadow:0 4px 0 #0003}
@@ -48,6 +48,7 @@ p{margin:0 0 12px;font-size:20px}h2{font:700 28px/1.1 Navidad,serif;color:var(--
 .trajes{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));margin-bottom:10px}.trajes button{grid-template-columns:auto 1fr;padding:5px 10px;font-size:18px}.trajes small{grid-column:2}
 .m{grid-row:span 2;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9b48a;background:var(--m)}
 .m-verde{--m:#1f8a45}.m-rojo{--m:#c8202c}.m-azul{--m:#2559c9}.m-jengibre{--m:#b5713a}.m-hielo{--m:#7cc6f2}.m-renito{--m:#6f452a}.m-dorado{--m:#f0b83a}.m-playa{--m:#12a59c}.m-nieve{--m:#eef6ff}.m-feria{--m:#7a35b8}#aviso-feria{margin:12px 0 0}
+#sala-codigo{font:700 44px/1 Navidad,serif;color:var(--rojo);letter-spacing:2px}#sala-forma{align-items:center}#sala-num{font:26px Mano,sans-serif;width:130px;padding:8px 12px;border:2px solid #c9b48a;border-radius:12px;background:#fff;color:var(--tinta)}#sala-lista{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}#sala-lista li{color:#fff;border-radius:20px;padding:4px 16px}.j0{background:#d3202c}.j1{background:#2559c9}.j2{background:#1f8a45}.j3{background:#8a43cf}.b.c{font-size:18px;padding:5px 14px}#sala-estado{min-height:27px;margin:0;color:var(--verde)}
 #aviso-traje{min-height:27px;margin:0;color:var(--verde)}
 ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:7px;counter-reset:n}ol li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;font-size:20px}ol li::before{content:counter(n);font:700 28px/1 Navidad,serif;color:var(--rojo)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font-size:18px}dt{color:var(--verde)}dd{margin:0}
@@ -72,7 +73,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 <div id="carga">Encendiendo las luces del taller…</div>
 <main id="menu"><div>
 <h1>Turno de Elfo</h1>
-<div role="tablist" aria-label="Menú"><button role="tab" type="button" id="b-jugar" data-p="jugar" aria-controls="p-jugar" aria-selected="true">Jugar</button><button role="tab" type="button" id="b-feria" data-p="feria" aria-controls="p-feria" aria-selected="false" tabindex="-1">Minijuegos</button><button role="tab" type="button" id="b-trajes" data-p="trajes" aria-controls="p-trajes" aria-selected="false" tabindex="-1">Personajes</button><button role="tab" type="button" id="b-como" data-p="como" aria-controls="p-como" aria-selected="false" tabindex="-1">Cómo se juega</button><button role="tab" type="button" id="b-ajustes" data-p="ajustes" aria-controls="p-ajustes" aria-selected="false" tabindex="-1">Ajustes</button></div>
+<div role="tablist" aria-label="Menú"><button role="tab" type="button" id="b-jugar" data-p="jugar" aria-controls="p-jugar" aria-selected="true">Jugar</button><button role="tab" type="button" id="b-feria" data-p="feria" aria-controls="p-feria" aria-selected="false" tabindex="-1">Minijuegos</button><button role="tab" type="button" id="b-amigos" data-p="amigos" aria-controls="p-amigos" aria-selected="false" tabindex="-1">Con amigos</button><button role="tab" type="button" id="b-trajes" data-p="trajes" aria-controls="p-trajes" aria-selected="false" tabindex="-1">Personajes</button><button role="tab" type="button" id="b-como" data-p="como" aria-controls="p-como" aria-selected="false" tabindex="-1">Ayuda</button><button role="tab" type="button" id="b-ajustes" data-p="ajustes" aria-controls="p-ajustes" aria-selected="false" tabindex="-1">Ajustes</button></div>
 <div id="tarjeta"><div id="luces" aria-hidden="true" style="background:none;padding:0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>
 <section id="p-jugar" role="tabpanel" aria-labelledby="b-jugar">
 <p>Santa necesita ayuda. Lee las cartas, encuentra cada juguete, envuélvelo y súbelo al trineo.</p>
@@ -83,6 +84,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 <p>La feria de los elfos: cinco juegos rápidos, con récord y estrellas. Entra cuando quieras.</p>
 <div id="puestos" class="turnos" role="group" aria-label="Elige un minijuego"></div>
 <p id="aviso-feria" role="status"></p></section>
+<section id="p-amigos" role="tabpanel" aria-labelledby="b-amigos" hidden>
+<p>Hasta 4 elfos en el mismo taller: se reparten las cartas, compiten en la feria y se tiran bolas de nieve. Pueden mezclar visor y PC.</p>
+<p>Tu nombre de elfo: <strong id="sala-nombre"></strong> <button class="b o c" id="sala-otro" type="button">Cambiar</button></p>
+<div id="sala-no"><div class="fila"><button class="b s" id="sala-crear" type="button">Crear una sala</button></div>
+<form class="fila" id="sala-forma"><label for="sala-num">¿Tienes un código?</label><input id="sala-num" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456"><button class="b" id="sala-unir" type="submit">Entrar en la sala</button></form></div>
+<div id="sala-si" hidden><p>Código: <strong id="sala-codigo"></strong></p><ul id="sala-lista"></ul><p id="sala-ayuda"></p>
+<div class="fila"><button class="b s" id="sala-jugar" type="button">Jugar</button><button class="b o" id="sala-copiar" type="button">Copiar enlace</button><button class="b" id="sala-salir" type="button">Salir de la sala</button></div></div>
+<p id="sala-estado" role="status"></p></section>
 <section id="p-trajes" role="tabpanel" aria-labelledby="b-trajes" hidden>
 <h2>Tu elfo</h2><div class="trajes" id="t-elfo" role="group" aria-label="Traje de tu elfo"></div>
 <h2>Papá Noel</h2><div class="trajes" id="t-santa" role="group" aria-label="Traje de Santa"></div>
@@ -90,7 +99,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font
 <section id="p-como" role="tabpanel" aria-labelledby="b-como" hidden>
 <ol><li>Toma la carta en el correo y léela.</li><li>Busca el juguete por el color de su ala.</li><li>Ponlo en la caja, elige papel, baja la palanca y pega la etiqueta.</li><li>Llévalo al saco del trineo.</li><li>Ayuda a Santa con su recado y toca la campana.</li></ol>
 <p>En los dos primeros turnos te guían las flechas doradas. Después te toca a ti: si te pierdes, pregúntale a Santa o pulsa H en la PC. Sin errores ganas 3 estrellas.</p>
-<dl><dt>Visor</dt><dd>Gatillo: tomar y soltar. Palanca izquierda: caminar. Palanca derecha: girar y saltar. X: menú. Y: más alto.</dd><dt>PC</dt><dd>WASD: caminar. Mouse: mirar. Clic: tomar y soltar. E: comer. H: ayuda. M: menú.</dd></dl>
+<dl><dt>Visor</dt><dd>Gatillo: tomar y soltar. Palanca izquierda: caminar. Palanca derecha: girar y saltar. X: menú. Y: más alto.</dd><dt>PC</dt><dd>WASD: caminar. Mouse: mirar. Clic: tomar y soltar. E: comer. H: ayuda. M: menú. F: bola de nieve, si estás con amigos.</dd></dl>
 <button class="b s" id="repasar" type="button">Hacer el tutorial</button></section>
 <section id="p-ajustes" role="tabpanel" aria-labelledby="b-ajustes" hidden>
 <h2>Sonido y ayuda</h2>

@@ -63,7 +63,7 @@ export class Control {
   soltar(m) {
     const it = m.item; if (!it) return; const c = this.centro(it, V()); m.item = null; it.mano = null;
     for (const z of this.zonas) if (z.acepta(it) && (this.enZona(z, c) || (!this.vr && this.rayoZona(z, m)))) { z.mete(it, m); return; }
-    if (this.vr && m.hist.length > 1) { const a = m.hist[0], b = m.hist[m.hist.length - 1], dt = Math.max(0.01, b.t - a.t); it.v.copy(b.p).sub(a.p).divideScalar(dt).multiplyScalar(it.tipo === 'nieve' ? 1.7 : 1.25); } else it.v.copy(m.rayD).multiplyScalar(this.vuelo ? 9 : it.tipo === 'nieve' ? 14 : 2.2).add(_a.set(0, this.vuelo ? 3 : 0.8, 0)); if (this.vuelo && this.velVuelo) { if (!this.vr) it.v.z += this.velVuelo; } sonar('soltar'); this.alSoltar?.(it);
+    if (this.vr && m.hist.length > 1) { const a = m.hist[0], b = m.hist[m.hist.length - 1], dt = Math.max(0.01, b.t - a.t); it.v.copy(b.p).sub(a.p).divideScalar(dt).multiplyScalar(it.tipo === 'nieve' ? 1.7 : 1.25); } else it.v.copy(m.rayD).multiplyScalar(this.vuelo ? 9 : it.tipo === 'nieve' ? 14 : 2.2).add(_a.set(0, this.vuelo ? 3 : 0.8, 0)); if (this.vuelo && this.velVuelo) { if (!this.vr) it.v.z += this.velVuelo; } sonar('soltar'); this.alTirar?.(it); this.alSoltar?.(it);
   }
   enZona(z, p) { return z.dentro ? z.dentro(p) : z.pos.distanceTo(p) < z.r; }
   rayoZona(z, m) { for (let t = 0.3; t < 4.6; t += 0.15) if (this.enZona(z, _b.copy(m.rayP).addScaledVector(m.rayD, t))) return true; return false; }
