@@ -93,7 +93,7 @@ export const CHARLA = [
   ['¿Me das un abrazo?', ['¡Ven acá, elfo! ¡Jo, jo, jo! El taller no sería igual sin ti.', '¡Claro que sí! Y mañana, uno para tu familia de mi parte.']],
 ];
 // Lo que dicen los elfos cuando te acercas.
-export const ELFOS = ['¡Hola, compañero!', '¡Ya casi es Navidad!', '¿Probaste las galletas?', '¡Qué buen traje!', '¡Vamos, que se hace tarde!', 'Santa está de buen humor hoy.', '¡Tic, tac! ¡A envolver!', '¿Oíste una campanita?', 'Me duele el dedo del martillo.', 'El duende me escondió las tijeras.', '¡Feliz casi Navidad!', 'Silencio, que estoy cantando bajito.'];
+export const ELFOS = ['¡Hola, compañero!', '¡Ya casi es Navidad!', '¿Probaste las galletas?', '¡Qué buen traje!', '¡Vamos, que se hace tarde!', 'Santa está de buen humor hoy.', '¡Rápido, a envolver regalos!', '¿Oíste una campanita?', 'Me duele el dedo del martillo.', 'El duende me escondió las tijeras.', '¡Feliz casi Navidad!', 'Silencio, que estoy cantando bajito.'];
 
 // Vestuario. precio 0 = gratis. Los de pago todavía no se pueden comprar: falta conectar la tienda.
 export const SKINS = {
